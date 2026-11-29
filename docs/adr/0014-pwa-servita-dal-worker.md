@@ -1,6 +1,6 @@
 # 0014. PWA servita dallo stesso Worker dell'API
 
-- **Stato:** Proposta
+- **Stato:** Accettata
 - **Data:** 2026-11-13
 - **Supera:** solo la parte di hosting dell'ADR 0005 (PWA su Cloudflare Pages). La scelta di Svelte resta valida.
 

@@ -1,6 +1,6 @@
 # 0005. PWA in Svelte, non Next.js né AppSheet
 
-- **Stato:** Accettata
+- **Stato:** Accettata (hosting superato dall'ADR 0014)
 - **Data:** 2026-11-12
 
 ## Contesto

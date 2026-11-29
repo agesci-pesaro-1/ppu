@@ -22,13 +22,15 @@ Il piano completo è in `docs/piano.md`. Le decisioni architetturali sono in `do
 
 ### Identità e permessi
 - Google Workspace serve **solo** per identità e login. Nessun gruppo né attributo Workspace viene letto.
-- Un account del dominio configurato è un capo con **lettura su tutto**.
-- Unità e ruoli stanno nella tabella `utenti` (chiave: email):
+- Il login è riservato agli account del dominio configurato, ma **entra in PPU solo chi ha una riga nella tabella `utenti`** (ADR 0011). Una riga senza unità né ruoli è un capo con **lettura su tutto**. Chi non ha una riga riceve un errore che lo invita a chiedere al webmaster.
+- Unità e ruoli stanno nella tabella `utenti` (chiave: email), gestita dal webmaster con l'MCP admin:
   - `unita`: una o più unità in cui il capo può modificare;
   - `accesso_completo`: modifica su tutte le unità;
   - `buona_strada`: può confermare l'allineamento con Buona Strada;
   - `webmaster`: accede all'MCP admin;
-  - `beta_tester`, `escluso`.
+  - `beta_tester`;
+  - `escluso`: accesso revocato (le righe non si cancellano).
+- Il primo webmaster si inserisce a mano una volta, all'installazione (`docs/installazione/pipeline.md`).
 - Ogni unità può avere più capi con gli stessi permessi.
 - I dati di un capo li modifica il capo stesso o chi ha accesso completo.
 - **I permessi si controllano sempre nel livello di servizi**, mai solo nella UI o nel prompt del modello. MCP e REST chiamano le stesse funzioni.
@@ -49,7 +51,11 @@ Lupetti, Coccinelle, Esploratori, Guide, Clan (rover e scolte), Noviziato, Co.Ca
 - Le letture di dati sensibili si registrano nella tabella `accessi`.
 - Genitori/tutori archiviati automaticamente al compimento dei 18 anni.
 - Dati sanitari: **fuori dal sistema**.
-- I consensi (informativa, 2A, 2B, 2C) sono campi sì/no; gli strumenti li rispettano (per esempio il controllo foto).
+- I consensi sono campi sì/no, con il nome della finalità e non della lettera del modulo; gli strumenti li rispettano:
+  - `informativa` (con `informativa_data`): informativa consegnata e firmata;
+  - `consenso_attivita` (punto A): dati usati e diffusi per le attività associative (iscrizione, obblighi di legge, campi, eventi). Serve per l'iscrizione: se manca è un'anomalia da segnalare;
+  - `consenso_immagini` (punto B): foto e video. Blocca la presenza nelle foto pubblicate, non la foto profilo interna;
+  - `consenso_commerciale` (punto C): promozione commerciale del "Sistema AGESCI" (scout shop). PPU non fa promozione: si conserva solo per l'allineamento con Buona Strada.
 - Mai dati reali nel repository, nei test, nelle fixture o nei log. Solo dati finti.
 - Nessun livello gratuito di API AI che possa usare i dati per l'addestramento.
 
@@ -100,7 +106,7 @@ Fase 0 — Fondamenta. Ordine suggerito:
 4. Worker con login Google, lettura della tabella `utenti`, registro modifiche e accessi.
 5. Pipeline GitHub Actions (lint, test, build, preview, E2E).
 6. MCP admin.
-7. Import dal foglio esistente con mappatura delle colonne configurabile.
+7. Import degli associati da un CSV nel formato standard di PPU (ADR 0012); ogni gruppo converte il proprio foglio.
 
 ## Comandi
 

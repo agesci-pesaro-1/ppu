@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { brandPlugin, loadBrand } from './brand.ts';
 
-// The PWA is served by the API's Worker (ADR 0012): in development Vite
+// The PWA is served by the API's Worker (ADR 0013): in development Vite
 // forwards /api to `wrangler dev` (port 8787).
 // Group logo, colours and name come from configuration (brand.ts).
 export default defineConfig(async () => {

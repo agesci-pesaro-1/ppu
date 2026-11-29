@@ -1,4 +1,4 @@
-# 0012. PWA servita dallo stesso Worker dell'API
+# 0013. PWA servita dallo stesso Worker dell'API
 
 - **Stato:** Proposta
 - **Data:** 2026-11-13

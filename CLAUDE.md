@@ -12,7 +12,7 @@ Il piano completo è in `docs/piano.md`. Le decisioni architetturali sono in `do
 - **Database:** Cloudflare D1 (SQLite), creato con `--jurisdiction eu`. La giurisdizione si imposta solo alla creazione.
 - **Accesso ai dati:** Drizzle ORM per le query; `packages/worker/src/db/schema.ts` rispecchia le migrazioni, che restano la fonte di verità (ADR 0010).
 - **File:** Cloudflare R2 con giurisdizione UE, per le immagini dei distintivi: il Worker le scarica dalla fonte e le serve alla PWA, che non chiama mai siti esterni (ADR 0009).
-- **PWA:** Svelte + Vite + `vite-plugin-pwa` in `packages/pwa`, build statica servita dallo stesso Worker come asset statici (ADR 0012), protetta da Cloudflare Access (Google come provider, regola sul dominio). Il Worker verifica il JWT di Access su ogni chiamata della PWA. In modalità di test la PWA mostra "Scegli un ruolo" con gli utenti dei dati demo.
+- **PWA:** Svelte + Vite + `vite-plugin-pwa` in `packages/pwa`, build statica servita dallo stesso Worker come asset statici (ADR 0013), protetta da Cloudflare Access (Google come provider, regola sul dominio). Il Worker verifica il JWT di Access su ogni chiamata della PWA. In modalità di test la PWA mostra "Scegli un ruolo" con gli utenti dei dati demo.
 - **MCP admin:** strumenti riservati al webmaster (utenti, ruoli, unità, revisione dei tag).
 - **Notifiche:** webhook in ingresso di Google Chat.
 - **Test:** unit test + E2E con Playwright.
@@ -51,7 +51,11 @@ Lupetti, Coccinelle, Esploratori, Guide, Clan (rover e scolte), Noviziato, Co.Ca
 - Le letture di dati sensibili si registrano nella tabella `accessi`.
 - Genitori/tutori archiviati automaticamente al compimento dei 18 anni.
 - Dati sanitari: **fuori dal sistema**.
-- I consensi (informativa, 2A, 2B, 2C) sono campi sì/no; gli strumenti li rispettano (per esempio il controllo foto).
+- I consensi sono campi sì/no, con il nome della finalità e non della lettera del modulo; gli strumenti li rispettano:
+  - `informativa` (con `informativa_data`): informativa consegnata e firmata;
+  - `consenso_attivita` (punto A): dati usati e diffusi per le attività associative (iscrizione, obblighi di legge, campi, eventi). Serve per l'iscrizione: se manca è un'anomalia da segnalare;
+  - `consenso_immagini` (punto B): foto e video. Blocca la presenza nelle foto pubblicate, non la foto profilo interna;
+  - `consenso_commerciale` (punto C): promozione commerciale del "Sistema AGESCI" (scout shop). PPU non fa promozione: si conserva solo per l'allineamento con Buona Strada.
 - Mai dati reali nel repository, nei test, nelle fixture o nei log. Solo dati finti.
 - Nessun livello gratuito di API AI che possa usare i dati per l'addestramento.
 
@@ -102,7 +106,7 @@ Fase 0 — Fondamenta. Ordine suggerito:
 4. Worker con login Google, lettura della tabella `utenti`, registro modifiche e accessi.
 5. Pipeline GitHub Actions (lint, test, build, preview, E2E).
 6. MCP admin.
-7. Import dal foglio esistente con mappatura delle colonne configurabile.
+7. Import degli associati da un CSV nel formato standard di PPU (ADR 0012); ogni gruppo converte il proprio foglio.
 
 ## Comandi
 

@@ -160,9 +160,9 @@ export interface MemberCard {
   privacy: {
     privacyNotice: boolean;
     privacyNoticeDate: string | null;
-    consent2a: boolean;
-    consent2b: boolean;
-    consent2c: boolean;
+    consentActivities: boolean;
+    consentImages: boolean;
+    consentMarketing: boolean;
     notes: string | null;
   };
   guardians: {
@@ -213,9 +213,9 @@ export async function memberCard(db: Db, user: User, id: number): Promise<Member
       receivesCommunications: members.receivesCommunications,
       privacyNotice: members.privacyNotice,
       privacyNoticeDate: members.privacyNoticeDate,
-      consent2a: members.consent2a,
-      consent2b: members.consent2b,
-      consent2c: members.consent2c,
+      consentActivities: members.consentActivities,
+      consentImages: members.consentImages,
+      consentMarketing: members.consentMarketing,
       privacyNotes: members.privacyNotes,
       isLeader: sql<number>`EXISTS (SELECT 1 FROM ${users} WHERE ${users.memberId} = ${members.id})`,
     })
@@ -332,9 +332,9 @@ export async function memberCard(db: Db, user: User, id: number): Promise<Member
     privacy: {
       privacyNotice: a.privacyNotice,
       privacyNoticeDate: a.privacyNoticeDate,
-      consent2a: a.consent2a,
-      consent2b: a.consent2b,
-      consent2c: a.consent2c,
+      consentActivities: a.consentActivities,
+      consentImages: a.consentImages,
+      consentMarketing: a.consentMarketing,
       notes: a.privacyNotes,
     },
     guardians: guardianRows,

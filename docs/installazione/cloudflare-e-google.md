@@ -15,7 +15,7 @@ Il Worker di beta e produzione risponde su un dominio personalizzato del gruppo,
 | beta | `ppu-api-beta.example.org` |
 | produzione | `ppu-api.example.org` |
 
-Lo stesso Worker serve sia la PWA sia l'API (ADR 0012). Su ogni indirizzo:
+Lo stesso Worker serve sia la PWA sia l'API (ADR 0013). Su ogni indirizzo:
 
 - la **PWA** (`/`, i suoi file) e l'**API** (`/api/*`) sono protette da **Cloudflare Access**: chi apre l'indirizzo fa il login Google prima di vedere qualsiasi cosa;
 - `/mcp`, `/oauth/*`, `/authorize` e `/.well-known/*` sono l'MCP, protetto dall'**OAuth Google** del Worker. Questi percorsi **non** vanno dietro Access, altrimenti gli assistenti AI non riescono a collegarsi: nell'applicazione Access sono impostati come percorsi pubblici (passo 2.6).

@@ -18,7 +18,7 @@ Gestionale degli associati per gruppi scout AGESCI. I capi consultano e modifica
 | --- | --- |
 | Backend | TypeScript su Cloudflare Workers: endpoint MCP (Streamable HTTP, OAuth Google) e API REST |
 | Database | Cloudflare D1 (SQLite) con giurisdizione UE |
-| PWA | Svelte + Vite, servita dallo stesso Worker (ADR 0012), protetta da Cloudflare Access |
+| PWA | Svelte + Vite, servita dallo stesso Worker (ADR 0013), protetta da Cloudflare Access |
 | Identità | Google Workspace, solo per il login |
 | Notifiche | Webhook in ingresso di Google Chat |
 

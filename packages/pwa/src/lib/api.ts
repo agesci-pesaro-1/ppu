@@ -50,9 +50,9 @@ export interface MemberCard {
   privacy: {
     privacyNotice: boolean;
     privacyNoticeDate: string | null;
-    consent2a: boolean;
-    consent2b: boolean;
-    consent2c: boolean;
+    consentActivities: boolean;
+    consentImages: boolean;
+    consentMarketing: boolean;
     notes: string | null;
   };
   guardians: {

@@ -116,9 +116,9 @@
       <li class:yes={c.privacy.privacyNotice} class:no={!c.privacy.privacyNotice}>
         Informativa {c.privacy.privacyNotice ? 'sì' : 'no'}{c.privacy.privacyNoticeDate ? ` (${date(c.privacy.privacyNoticeDate)})` : ''}
       </li>
-      <li class:yes={c.privacy.consent2a} class:no={!c.privacy.consent2a}>2A {c.privacy.consent2a ? 'sì' : 'no'}</li>
-      <li class:yes={c.privacy.consent2b} class:no={!c.privacy.consent2b}>2B {c.privacy.consent2b ? 'sì' : 'no'}</li>
-      <li class:yes={c.privacy.consent2c} class:no={!c.privacy.consent2c}>2C {c.privacy.consent2c ? 'sì' : 'no'}</li>
+      <li class:yes={c.privacy.consentActivities} class:no={!c.privacy.consentActivities}>Attività {c.privacy.consentActivities ? 'sì' : 'no'}</li>
+      <li class:yes={c.privacy.consentImages} class:no={!c.privacy.consentImages}>Foto e video {c.privacy.consentImages ? 'sì' : 'no'}</li>
+      <li class:yes={c.privacy.consentMarketing} class:no={!c.privacy.consentMarketing}>Promozione commerciale {c.privacy.consentMarketing ? 'sì' : 'no'}</li>
     </ul>
     {#if c.privacy.notes}<p class="muted">{c.privacy.notes}</p>{/if}
   </div>

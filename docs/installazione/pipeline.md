@@ -70,7 +70,7 @@ Una sola volta, da chi amministra l'account Cloudflare del gruppo:
 
 La guida completa passo passo, con Google Cloud e Cloudflare Access, è in [cloudflare-e-google.md](cloudflare-e-google.md).
 
-Il Worker di beta e produzione **non** è pubblicato su `workers.dev`: è raggiungibile solo dalla rotta configurata, protetta da Access. Serve anche la PWA come asset statici (ADR 0012): la pipeline esegue `pnpm --filter @ppu/pwa build` prima di `wrangler deploy`. Senza il JWT di Access ogni chiamata all'API risponde 401.
+Il Worker di beta e produzione **non** è pubblicato su `workers.dev`: è raggiungibile solo dalla rotta configurata, protetta da Access. Serve anche la PWA come asset statici (ADR 0013): la pipeline esegue `pnpm --filter @ppu/pwa build` prima di `wrangler deploy`. Senza il JWT di Access ogni chiamata all'API risponde 401.
 
 ## Preview
 

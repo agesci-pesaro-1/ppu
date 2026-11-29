@@ -1,6 +1,6 @@
 # PWA PPU
 
-Interfaccia per i capi, in Svelte 5 + Vite, installabile sul telefono. È servita dallo stesso Worker dell'API (ADR 0012): stessa origine, nessun CORS.
+Interfaccia per i capi, in Svelte 5 + Vite, installabile sul telefono. È servita dallo stesso Worker dell'API (ADR 0013): stessa origine, nessun CORS.
 
 ## Cosa c'è
 

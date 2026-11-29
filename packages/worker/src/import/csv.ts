@@ -90,8 +90,7 @@ export function parseCsv(text: string): CsvTable {
   const separator = detectSeparator(clean);
   const [header, ...data] = records(clean, separator);
   if (!header) throw new CsvError('Intestazione mancante.');
-  // Headers may contain line breaks or double spaces (multi-line cells).
-  const headers = header.values.map((h) => h.replace(/\s+/g, ' ').trim());
+  const headers = header.values.map((h) => h.trim());
   const seen = new Set<string>();
   for (const h of headers) {
     const key = h.toLowerCase();
@@ -107,9 +106,4 @@ export function parseCsv(text: string): CsvTable {
     }
   }
   return { separator, headers, rows };
-}
-
-/** Comparison key between column names: normalised spaces, case-insensitive. */
-export function columnKey(name: string): string {
-  return name.replace(/\s+/g, ' ').trim().toLowerCase();
 }

@@ -107,9 +107,9 @@ export const members = sqliteTable('associati', {
   receivesCommunications: flag('riceve_comunicazioni', true),
   privacyNotice: flag('informativa', false),
   privacyNoticeDate: text('informativa_data'),
-  consent2a: flag('consenso_2a', false),
-  consent2b: flag('consenso_2b', false),
-  consent2c: flag('consenso_2c', false),
+  consentActivities: flag('consenso_attivita', false),
+  consentImages: flag('consenso_immagini', false),
+  consentMarketing: flag('consenso_commerciale', false),
   privacyNotes: text('note_privacy'),
   status: text('stato', { enum: ['attivo', 'archiviato'] })
     .notNull()
@@ -143,6 +143,8 @@ export const guardians = sqliteTable('tutori', {
   role: text('ruolo', { enum: ['madre', 'padre', 'tutore', 'affidatario', 'altro'] }).notNull(),
   lastName: text('cognome').notNull(),
   firstName: text('nome').notNull(),
+  birthDate: text('data_nascita'),
+  birthPlace: text('luogo_nascita'),
   taxCode: text('codice_fiscale'),
   mobile: text('cellulare'),
   email: text('email'),
@@ -151,9 +153,6 @@ export const guardians = sqliteTable('tutori', {
   archivedAt: text('archiviato_il'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-  // migration 0003
-  birthDate: text('data_nascita'),
-  birthPlace: text('luogo_nascita'),
 });
 
 export const relationships = sqliteTable('relazioni', {

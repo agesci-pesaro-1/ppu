@@ -1,117 +1,135 @@
 import { describe, expect, it } from 'vitest';
-import esempio from '../../../docs/installazione/import-esempio.json';
-import { ErroreCsv, leggiCsv, rilevaSeparatore } from '../src/import/csv.ts';
+import template from '../../../docs/installazione/import-modello.csv?raw';
+import { CsvError, detectSeparator, parseCsv } from '../src/import/csv.ts';
 import {
-  cap,
-  dataIso,
-  siNo,
-  telefono,
-  trasforma,
-  validaMappatura,
-} from '../src/import/mappatura.ts';
-
-const UNITA = ['lupetti', 'coccinelle', 'esploratori', 'guide', 'noviziato', 'clan', 'coca'];
+  censusCode,
+  guardianRole,
+  isoDate,
+  parseBoolean,
+  phone,
+  postcode,
+  readHeaders,
+  STANDARD_COLUMNS,
+  transform,
+} from '../src/import/format.ts';
 
 describe('CSV', () => {
-  it('rileva il separatore', () => {
-    expect(rilevaSeparatore('a;b;c\n1;2;3')).toBe(';');
-    expect(rilevaSeparatore('a,b,c\n1,2,3')).toBe(',');
-    expect(rilevaSeparatore('a\tb\tc')).toBe('\t');
-    expect(rilevaSeparatore('"a;b",c,d')).toBe(',');
+  it('detects the separator', () => {
+    expect(detectSeparator('a;b;c\n1;2;3')).toBe(';');
+    expect(detectSeparator('a,b,c\n1,2,3')).toBe(',');
+    expect(detectSeparator('a\tb\tc')).toBe('\t');
+    expect(detectSeparator('"a;b",c,d')).toBe(',');
   });
 
-  it('gestisce BOM, virgolette, virgolette raddoppiate e a capo nei campi', () => {
-    const t = leggiCsv(
+  it('handles BOM, quotes, doubled quotes and line breaks in fields', () => {
+    const t = parseCsv(
       '﻿Cognome;Note\r\nRossi;"riga uno\nriga due"\r\n"Bianchi";"dice ""ciao""; poi va"\r\n',
     );
-    expect(t.intestazioni).toEqual(['Cognome', 'Note']);
-    expect(t.righe).toEqual([
-      { numero: 2, valori: ['Rossi', 'riga uno\nriga due'] },
-      { numero: 4, valori: ['Bianchi', 'dice "ciao"; poi va'] },
+    expect(t.headers).toEqual(['Cognome', 'Note']);
+    expect(t.rows).toEqual([
+      { line: 2, values: ['Rossi', 'riga uno\nriga due'] },
+      { line: 4, values: ['Bianchi', 'dice "ciao"; poi va'] },
     ]);
   });
 
-  it('ignora le righe vuote e accetta righe più corte', () => {
-    const t = leggiCsv('a,b,c\n1,2\n\n,,\n4,5,6');
-    expect(t.righe.map((r) => r.valori)).toEqual([
+  it('skips empty rows and accepts shorter rows', () => {
+    const t = parseCsv('a,b,c\n1,2\n\n,,\n4,5,6');
+    expect(t.rows.map((r) => r.values)).toEqual([
       ['1', '2'],
       ['4', '5', '6'],
     ]);
   });
 
-  it('rifiuta file vuoti, virgolette non chiuse, colonne duplicate e righe troppo lunghe', () => {
-    expect(() => leggiCsv('  ')).toThrow(ErroreCsv);
-    expect(() => leggiCsv('a,b\n"1,2')).toThrow(/Virgolette/);
-    expect(() => leggiCsv('Nome,nome\n1,2')).toThrow(/duplicata/);
-    expect(() => leggiCsv('a,b\n1,2,3')).toThrow(/colonne/);
+  it('rejects empty files, unclosed quotes, duplicate columns and rows that are too long', () => {
+    expect(() => parseCsv('  ')).toThrow(CsvError);
+    expect(() => parseCsv('a,b\n"1,2')).toThrow(/Virgolette/);
+    expect(() => parseCsv('Nome,nome\n1,2')).toThrow(/duplicata/);
+    expect(() => parseCsv('a,b\n1,2,3')).toThrow(/colonne/);
   });
 });
 
-describe('trasformazioni', () => {
-  it('converte le date', () => {
-    expect(dataIso('03/04/2014', 'gg/mm/aaaa')).toEqual({ ok: true, valore: '2014-04-03' });
-    expect(dataIso('3.4.2014', 'gg/mm/aaaa')).toEqual({ ok: true, valore: '2014-04-03' });
-    expect(dataIso('2014-04-03', 'aaaa-mm-gg')).toEqual({ ok: true, valore: '2014-04-03' });
-    expect(dataIso('31/02/2014', 'gg/mm/aaaa').ok).toBe(false);
-    expect(dataIso('03/04/14', 'gg/mm/aaaa').ok).toBe(false);
-    expect(dataIso('ieri', 'gg/mm/aaaa').ok).toBe(false);
+describe('transformations', () => {
+  it('converts dates in both accepted formats', () => {
+    expect(isoDate('03/04/2014')).toEqual({ ok: true, value: '2014-04-03' });
+    expect(isoDate('3/4/2014')).toEqual({ ok: true, value: '2014-04-03' });
+    expect(isoDate('2014-04-03')).toEqual({ ok: true, value: '2014-04-03' });
+    expect(isoDate('31/02/2014').ok).toBe(false);
+    expect(isoDate('03/04/14').ok).toBe(false);
+    expect(isoDate('3.4.2014').ok).toBe(false);
+    expect(isoDate('ieri').ok).toBe(false);
   });
 
-  it('legge sì/no in modo prudente', () => {
-    expect(siNo('Sì')).toEqual({ ok: true, valore: 1 });
-    expect(siNo('x')).toEqual({ ok: true, valore: 1 });
-    expect(siNo('NO')).toEqual({ ok: true, valore: 0 });
-    expect(siNo('')).toEqual({ ok: true, valore: 0 });
-    expect(siNo('ok', ['ok'])).toEqual({ ok: true, valore: 1 });
-    expect(siNo('forse')).toMatchObject({ ok: true, valore: 0, avviso: expect.any(String) });
+  it('reads booleans strictly', () => {
+    expect(parseBoolean('Sì')).toEqual({ ok: true, value: 1 });
+    expect(parseBoolean('si')).toEqual({ ok: true, value: 1 });
+    expect(parseBoolean('x')).toEqual({ ok: true, value: 1 });
+    expect(parseBoolean('NO')).toEqual({ ok: true, value: 0 });
+    expect(parseBoolean('')).toEqual({ ok: true, value: 0 });
+    expect(parseBoolean('forse').ok).toBe(false);
+    expect(parseBoolean('vero').ok).toBe(false);
   });
 
-  it('normalizza i telefoni', () => {
-    expect(telefono('333 123 4567')).toEqual({ ok: true, valore: '+393331234567' });
-    expect(telefono('0039 333.123.4567')).toEqual({ ok: true, valore: '+393331234567' });
-    expect(telefono('+41 79 123 45 67')).toEqual({ ok: true, valore: '+41791234567' });
-    expect(telefono('chiamare la sera').ok).toBe(false);
+  it('reads guardian roles', () => {
+    expect(guardianRole(' Padre ')).toEqual({ ok: true, value: 'padre' });
+    expect(guardianRole('nonna').ok).toBe(false);
   });
 
-  it('completa il CAP senza zero iniziale', () => {
-    expect(cap('1100')).toMatchObject({ valore: '01100', avviso: expect.any(String) });
-    expect(cap('00000')).toEqual({ ok: true, valore: '00000' });
+  it('normalises phone numbers', () => {
+    expect(phone('333 123 4567')).toEqual({ ok: true, value: '+393331234567' });
+    expect(phone('0039 333.123.4567')).toEqual({ ok: true, value: '+393331234567' });
+    expect(phone('+41 79 123 45 67')).toEqual({ ok: true, value: '+41791234567' });
+    expect(phone('chiamare la sera').ok).toBe(false);
   });
 
-  it('un valore vuoto diventa null', () => {
-    expect(trasforma('  ', 'data', {})).toEqual({ ok: true, valore: null });
-    expect(trasforma(' Via  dei   Pini 1 ', 'testo', {})).toEqual({
+  it('pads a postcode without the leading zero', () => {
+    expect(postcode('1100')).toMatchObject({ value: '01100', warning: expect.any(String) });
+    expect(postcode('00000')).toEqual({ ok: true, value: '00000' });
+  });
+
+  it('checks census codes', () => {
+    expect(censusCode('123456')).toEqual({ ok: true, value: '123456' });
+    expect(censusCode('12')).toMatchObject({ ok: true, value: '12', warning: expect.any(String) });
+    expect(censusCode('AB-123').ok).toBe(false);
+  });
+
+  it("ignores the spreadsheets' leading apostrophe", () => {
+    expect(transform("'+39 333 123 4567", 'phone')).toEqual({ ok: true, value: '+393331234567' });
+    expect(transform("'012345", 'census_code')).toEqual({ ok: true, value: '012345' });
+    expect(transform("'", 'text')).toEqual({ ok: true, value: null });
+  });
+
+  it('an empty value becomes null', () => {
+    expect(transform('  ', 'date')).toEqual({ ok: true, value: null });
+    expect(transform(' Via  dei   Pini 1 ', 'text')).toEqual({
       ok: true,
-      valore: 'Via dei Pini 1',
+      value: 'Via dei Pini 1',
     });
   });
 });
 
-describe('mappatura', () => {
-  it("l'esempio in docs/installazione è valido", () => {
-    expect(validaMappatura(esempio, UNITA).tutori).toHaveLength(2);
+describe('standard format', () => {
+  it('the template in docs/installazione has every column, in order', () => {
+    const t = parseCsv(template);
+    expect(t.headers).toEqual(STANDARD_COLUMNS);
+    expect(t.rows.length).toBeGreaterThan(0);
   });
 
-  it('rifiuta campi sconosciuti, unità inesistenti e mappature senza cognome e nome', () => {
-    expect(() =>
-      validaMappatura({ versione: 1, associato: { cognome: 'C', nome: 'N', sesso: 'S' } }, UNITA),
-    ).toThrow(/sconosciuto/);
-    expect(() =>
-      validaMappatura(
-        {
-          versione: 1,
-          associato: { cognome: 'C', nome: 'N' },
-          unita: { colonna: 'U', valori: { X: 'reparto' } },
-        },
-        UNITA,
-      ),
-    ).toThrow(/non esiste/);
-    expect(() => validaMappatura({ versione: 1, associato: { cognome: 'C' } }, UNITA)).toThrow(
-      /cognome e nome/,
-    );
-    expect(() =>
-      validaMappatura({ versione: 2, associato: { cognome: 'C', nome: 'N' } }, UNITA),
-    ).toThrow(/versione/);
-    expect(() => validaMappatura('{}', UNITA)).toThrow(/oggetto/);
+  it('every column follows the schema naming', () => {
+    for (const c of STANDARD_COLUMNS) expect(c).toMatch(/^[a-z0-9_]+$/);
+  });
+
+  it('accepts any subset with cognome and nome, ignoring case and blank headers', () => {
+    const index = readHeaders(['Nome', ' COGNOME ', '', 'tutore2_email']);
+    expect([...index]).toEqual([
+      ['nome', 0],
+      ['cognome', 1],
+      ['tutore2_email', 3],
+    ]);
+  });
+
+  it('rejects unknown columns and missing required ones', () => {
+    expect(() => readHeaders(['cognome', 'nome', 'sesso'])).toThrow(/"sesso"/);
+    expect(() => readHeaders(['cognome', 'nome', 'tutore3_nome'])).toThrow(/tutore3_nome/);
+    expect(() => readHeaders(['cognome'])).toThrow(/nome/);
   });
 });

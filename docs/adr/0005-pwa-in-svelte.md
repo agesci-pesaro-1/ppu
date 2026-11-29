@@ -1,6 +1,6 @@
 # 0005. PWA in Svelte, non Next.js né AppSheet
 
-- **Stato:** Accettata (hosting superato dall'ADR 0014)
+- **Stato:** Accettata; la parte sull'hosting (Cloudflare Pages) è superata da [0013](0013-pwa-servita-dal-worker.md)
 - **Data:** 2026-11-12
 
 ## Contesto

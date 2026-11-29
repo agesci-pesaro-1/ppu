@@ -4,12 +4,12 @@ import { CsvError, detectSeparator, parseCsv } from '../src/import/csv.ts';
 import {
   guardianRole,
   isoDate,
+  parseBoolean,
   phone,
   postcode,
   readHeaders,
   STANDARD_COLUMNS,
   transform,
-  yesNo,
 } from '../src/import/format.ts';
 
 describe('CSV', () => {
@@ -58,14 +58,14 @@ describe('transformations', () => {
     expect(isoDate('ieri').ok).toBe(false);
   });
 
-  it('reads yes/no strictly', () => {
-    expect(yesNo('Sì')).toEqual({ ok: true, value: 1 });
-    expect(yesNo('si')).toEqual({ ok: true, value: 1 });
-    expect(yesNo('x')).toEqual({ ok: true, value: 1 });
-    expect(yesNo('NO')).toEqual({ ok: true, value: 0 });
-    expect(yesNo('')).toEqual({ ok: true, value: 0 });
-    expect(yesNo('forse').ok).toBe(false);
-    expect(yesNo('vero').ok).toBe(false);
+  it('reads booleans strictly', () => {
+    expect(parseBoolean('Sì')).toEqual({ ok: true, value: 1 });
+    expect(parseBoolean('si')).toEqual({ ok: true, value: 1 });
+    expect(parseBoolean('x')).toEqual({ ok: true, value: 1 });
+    expect(parseBoolean('NO')).toEqual({ ok: true, value: 0 });
+    expect(parseBoolean('')).toEqual({ ok: true, value: 0 });
+    expect(parseBoolean('forse').ok).toBe(false);
+    expect(parseBoolean('vero').ok).toBe(false);
   });
 
   it('reads guardian roles', () => {

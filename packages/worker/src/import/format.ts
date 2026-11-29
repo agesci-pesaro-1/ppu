@@ -89,8 +89,8 @@ export function readHeaders(headers: readonly string[]): Map<string, number> {
 
 export type Result<T> = { ok: true; value: T; warning?: string } | { ok: false; error: string };
 
-const YES = ['sì', 'si', 'x', '1'];
-const NO = ['no', '0'];
+const TRUE_VALUES = ['sì', 'si', 'x', '1'];
+const FALSE_VALUES = ['no', '0'];
 
 /** Accepts gg/mm/aaaa (Italian spreadsheets) and aaaa-mm-gg (ISO): they never overlap. */
 export function isoDate(text: string): Result<string> {
@@ -120,14 +120,14 @@ export function isoDate(text: string): Result<string> {
 }
 
 /**
- * sì/si/x/1 → yes, empty/no/0 → no. Anything else is an error: the file is
+ * sì/si/x/1 → 1 (true), empty/no/0 → 0 (false). Anything else is an error: the file is
  * prepared for PPU, so an unexpected value means a conversion mistake, and
  * guessing would be wrong for a consent either way.
  */
-export function yesNo(text: string): Result<0 | 1> {
+export function parseBoolean(text: string): Result<0 | 1> {
   const t = text.trim().toLowerCase();
-  if (YES.includes(t)) return { ok: true, value: 1 };
-  if (t === '' || NO.includes(t)) return { ok: true, value: 0 };
+  if (TRUE_VALUES.includes(t)) return { ok: true, value: 1 };
+  if (t === '' || FALSE_VALUES.includes(t)) return { ok: true, value: 0 };
   return { ok: false, error: 'valore sì/no non valido (usa "si" o "no")' };
 }
 
@@ -179,7 +179,7 @@ export function guardianRole(text: string): Result<GuardianRole> {
 export type FieldKind =
   | 'text'
   | 'date'
-  | 'yes_no'
+  | 'boolean'
   | 'phone'
   | 'email'
   | 'tax_code'
@@ -199,12 +199,12 @@ export const MEMBER_FIELD_KIND: Record<ImportableMemberField, FieldKind> = {
   provincia: 'uppercase',
   cellulare: 'phone',
   email: 'email',
-  riceve_comunicazioni: 'yes_no',
-  informativa: 'yes_no',
+  riceve_comunicazioni: 'boolean',
+  informativa: 'boolean',
   informativa_data: 'date',
-  consenso_attivita: 'yes_no',
-  consenso_immagini: 'yes_no',
-  consenso_commerciale: 'yes_no',
+  consenso_attivita: 'boolean',
+  consenso_immagini: 'boolean',
+  consenso_commerciale: 'boolean',
   note_privacy: 'text',
 };
 
@@ -216,10 +216,10 @@ export const GUARDIAN_FIELD_KIND: Record<Exclude<ImportableGuardianField, 'ruolo
   email: 'email',
 };
 
-/** Applies the field kind's transformation. An empty value becomes null (0 for yes/no). */
+/** Applies the field kind's transformation. An empty value becomes null (0 for booleans). */
 export function transform(text: string, kind: FieldKind): Result<string | number | null> {
   const t = text.trim();
-  if (kind === 'yes_no') return yesNo(t);
+  if (kind === 'boolean') return parseBoolean(t);
   if (t === '') return { ok: true, value: null };
   switch (kind) {
     case 'date':

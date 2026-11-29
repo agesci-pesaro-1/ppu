@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import template from '../../../docs/installazione/import-modello.csv?raw';
 import { CsvError, detectSeparator, parseCsv } from '../src/import/csv.ts';
 import {
+  censusCode,
   guardianRole,
   isoDate,
   parseBoolean,
@@ -83,6 +84,18 @@ describe('transformations', () => {
   it('pads a postcode without the leading zero', () => {
     expect(postcode('1100')).toMatchObject({ value: '01100', warning: expect.any(String) });
     expect(postcode('00000')).toEqual({ ok: true, value: '00000' });
+  });
+
+  it('checks census codes', () => {
+    expect(censusCode('123456')).toEqual({ ok: true, value: '123456' });
+    expect(censusCode('12')).toMatchObject({ ok: true, value: '12', warning: expect.any(String) });
+    expect(censusCode('AB-123').ok).toBe(false);
+  });
+
+  it("ignores the spreadsheets' leading apostrophe", () => {
+    expect(transform("'+39 333 123 4567", 'phone')).toEqual({ ok: true, value: '+393331234567' });
+    expect(transform("'012345", 'census_code')).toEqual({ ok: true, value: '012345' });
+    expect(transform("'", 'text')).toEqual({ ok: true, value: null });
   });
 
   it('an empty value becomes null', () => {

@@ -28,6 +28,8 @@ export const IMPORTABLE_GUARDIAN_FIELDS = [
   'ruolo',
   'cognome',
   'nome',
+  'data_nascita',
+  'luogo_nascita',
   'codice_fiscale',
   'cellulare',
   'email',
@@ -131,6 +133,15 @@ export function parseBoolean(text: string): Result<0 | 1> {
   return { ok: false, error: 'valore sì/no non valido (usa "si" o "no")' };
 }
 
+/** AGESCI census code: digits only; a very short value is probably a placeholder. */
+export function censusCode(text: string): Result<string> {
+  const t = text.trim();
+  if (!/^\d+$/.test(t)) return { ok: false, error: 'codice censimento non numerico' };
+  if (t.length < 5)
+    return { ok: true, value: t, warning: 'codice censimento sospetto (troppo corto)' };
+  return { ok: true, value: t };
+}
+
 /** Normalises a phone number: digits only, with international prefix. */
 export function phone(text: string): Result<string> {
   let t = text.trim().replace(/[\s.\-/()]/g, '');
@@ -184,10 +195,11 @@ export type FieldKind =
   | 'email'
   | 'tax_code'
   | 'postcode'
+  | 'census_code'
   | 'uppercase';
 
 export const MEMBER_FIELD_KIND: Record<ImportableMemberField, FieldKind> = {
-  codice_censimento: 'text',
+  codice_censimento: 'census_code',
   cognome: 'text',
   nome: 'text',
   data_nascita: 'date',
@@ -211,14 +223,19 @@ export const MEMBER_FIELD_KIND: Record<ImportableMemberField, FieldKind> = {
 export const GUARDIAN_FIELD_KIND: Record<Exclude<ImportableGuardianField, 'ruolo'>, FieldKind> = {
   cognome: 'text',
   nome: 'text',
+  data_nascita: 'date',
+  luogo_nascita: 'text',
   codice_fiscale: 'tax_code',
   cellulare: 'phone',
   email: 'email',
 };
 
-/** Applies the field kind's transformation. An empty value becomes null (0 for booleans). */
+/**
+ * Applies the field kind's transformation. An empty value becomes null (0 for booleans).
+ * A leading apostrophe is the spreadsheets' "text" marker (e.g. '+39...), not data.
+ */
 export function transform(text: string, kind: FieldKind): Result<string | number | null> {
-  const t = text.trim();
+  const t = text.trim().replace(/^'/, '').trim();
   if (kind === 'boolean') return parseBoolean(t);
   if (t === '') return { ok: true, value: null };
   switch (kind) {
@@ -232,6 +249,8 @@ export function transform(text: string, kind: FieldKind): Result<string | number
       return taxCode(t);
     case 'postcode':
       return postcode(t);
+    case 'census_code':
+      return censusCode(t);
     case 'uppercase':
       return { ok: true, value: t.toUpperCase() };
     default:

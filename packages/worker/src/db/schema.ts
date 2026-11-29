@@ -143,6 +143,8 @@ export const guardians = sqliteTable('tutori', {
   role: text('ruolo', { enum: ['madre', 'padre', 'tutore', 'affidatario', 'altro'] }).notNull(),
   lastName: text('cognome').notNull(),
   firstName: text('nome').notNull(),
+  birthDate: text('data_nascita'),
+  birthPlace: text('luogo_nascita'),
   taxCode: text('codice_fiscale'),
   mobile: text('cellulare'),
   email: text('email'),

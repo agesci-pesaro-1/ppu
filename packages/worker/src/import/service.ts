@@ -53,6 +53,8 @@ export interface PlannedGuardian {
   ruolo: GuardianRole;
   cognome: string;
   nome: string;
+  data_nascita: Value;
+  luogo_nascita: Value;
   codice_fiscale: Value;
   cellulare: Value;
   email: Value;
@@ -167,6 +169,8 @@ export function plan(table: CsvTable, context: PlanContext): Plan {
         ruolo: role.value,
         cognome: String(lastName ?? ''),
         nome: String(values.nome),
+        data_nascita: values.data_nascita ?? null,
+        luogo_nascita: values.luogo_nascita ?? null,
         codice_fiscale: values.codice_fiscale ?? null,
         cellulare: values.cellulare ?? null,
         email: values.email ?? null,

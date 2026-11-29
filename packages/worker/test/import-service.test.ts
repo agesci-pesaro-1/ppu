@@ -36,6 +36,14 @@ const INVALID_CSV = [
   row({ nome: 'SenzaCognome', codice_fiscale: 'DEMO000000000001' }),
   row({ cognome: 'Errato', nome: 'Consenso', consenso_immagini: 'forse' }),
   row({ cognome: 'Errato', nome: 'Tutore', tutore1_ruolo: 'nonna', tutore2_cognome: 'Solo' }),
+  row({
+    codice_censimento: 'A-800013',
+    cognome: 'Errato',
+    nome: 'Censimento',
+    tutore1_ruolo: 'padre',
+    tutore1_nome: 'Ivo',
+    tutore1_data_nascita: '30/02/1980',
+  }),
 ].join('\n');
 
 const call = (path: string, email: string, body: unknown) =>
@@ -96,6 +104,7 @@ describe('import in the standard format', () => {
       'error',
       'error',
       'error',
+      'error',
     ]);
     expect(p.rows[0]?.errors).toEqual(['data_nascita: data inesistente']);
     expect(p.rows[1]?.errors).toEqual(['unita: unità sconosciuta in PPU']);
@@ -116,6 +125,10 @@ describe('import in the standard format', () => {
       'tutore1_nome: obbligatorio se il tutore è presente',
       'tutore2_ruolo: ruolo non valido (uno tra: madre, padre, tutore, affidatario, altro)',
       'tutore2_nome: obbligatorio se il tutore è presente',
+    ]);
+    expect(p.rows[7]?.errors).toEqual([
+      'codice_censimento: codice censimento non numerico',
+      'tutore1_data_nascita: data inesistente',
     ]);
 
     const c = await call('confirm', WEBMASTER, {
@@ -197,13 +210,27 @@ describe('import in the standard format', () => {
     expect(history).toBe('lupetti');
 
     const guardians = await env.DB.prepare(
-      'SELECT ruolo, nome, cellulare, archiviato FROM tutori WHERE associato_id = ? ORDER BY ruolo',
+      'SELECT ruolo, nome, data_nascita, luogo_nascita, cellulare, archiviato FROM tutori WHERE associato_id = ? ORDER BY ruolo',
     )
       .bind(lino?.id)
       .all();
     expect(guardians.results).toEqual([
-      { ruolo: 'madre', nome: 'Lia', cellulare: '+393330000001', archiviato: 0 },
-      { ruolo: 'padre', nome: 'Ugo', cellulare: '+393330000002', archiviato: 0 },
+      {
+        ruolo: 'madre',
+        nome: 'Lia',
+        data_nascita: '1985-09-02',
+        luogo_nascita: 'Valdifiori',
+        cellulare: '+393330000001',
+        archiviato: 0,
+      },
+      {
+        ruolo: 'padre',
+        nome: 'Ugo',
+        data_nascita: null,
+        luogo_nascita: null,
+        cellulare: '+393330000002',
+        archiviato: 0,
+      },
     ]);
 
     const note = await env.DB.prepare(

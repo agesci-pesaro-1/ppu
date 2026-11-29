@@ -18,7 +18,7 @@ Parti dal modello [`import-modello.csv`](import-modello.csv): contiene tutte le 
 
 | Colonna | Contenuto |
 | --- | --- |
-| `codice_censimento` | Codice di Buona Strada. Facoltativo, ma serve per riconoscere chi è già in PPU. |
+| `codice_censimento` | Codice di Buona Strada, solo cifre. Facoltativo, ma serve per riconoscere chi è già in PPU. |
 | `cognome`, `nome` | Obbligatori. |
 | `data_nascita`, `luogo_nascita` | Data in `gg/mm/aaaa` o `aaaa-mm-gg`. |
 | `codice_fiscale` | |
@@ -34,6 +34,7 @@ Parti dal modello [`import-modello.csv`](import-modello.csv): contiene tutte le 
 | `note` | Note generali: diventano una voce libera di progressione di tipo `nota`. |
 | `tutore1_ruolo`, `tutore2_ruolo` | Fino a 2 genitori o tutori: `madre`, `padre`, `tutore`, `affidatario` o `altro`. |
 | `tutoreN_cognome`, `tutoreN_nome` | `nome` obbligatorio se il tutore è presente; senza cognome prende quello dell'associato. |
+| `tutoreN_data_nascita`, `tutoreN_luogo_nascita` | Data in `gg/mm/aaaa` o `aaaa-mm-gg`. |
 | `tutoreN_codice_fiscale`, `tutoreN_cellulare`, `tutoreN_email` | |
 
 Un tutore è "presente" se almeno una delle sue colonne è compilata: in quel caso servono `ruolo` e `nome`.
@@ -44,6 +45,8 @@ Un tutore è "presente" se almeno una delle sue colonne è compilata: in quel ca
 - **Sì/no:** `si`, `sì`, `x`, `1` valgono sì; vuoto, `no`, `0` valgono no. Qualsiasi altro valore è un **errore**: il file è preparato per PPU, quindi un valore diverso è un errore di conversione, e per un consenso non si tira a indovinare.
 - **Telefoni:** solo cifre, con prefisso internazionale (`+39` se manca).
 - **CAP:** se il foglio ha tolto lo zero iniziale (`1100`), viene completato (`01100`) con un avviso.
+- **Codice censimento:** solo cifre, altrimenti è un errore; un codice con meno di 5 cifre dà un avviso (probabile segnaposto).
+- **Apostrofo iniziale:** ignorato. È il segno con cui i fogli di calcolo forzano una cella a testo (`'+39...`, `'0123`), non fa parte del dato.
 - **Codici fiscali e provincia:** in maiuscolo.
 - **Tutori di maggiorenni:** importati già archiviati.
 

@@ -12,7 +12,7 @@ Quel foglio però è nostro, non uno standard: Buona Strada non ne definisce uno
 
 ## Decisione
 
-PPU accetta un solo **formato standard**: un file CSV con una riga per associato e intestazioni fisse, che sono i nomi dei campi dello schema (`cognome`, `data_nascita`, `consenso_immagini`, `unita`, `note`...). I genitori e i tutori stanno sulla stessa riga, in colonne numerate da `tutore1_` a `tutore4_` (`tutore1_ruolo`, `tutore1_nome`...).
+PPU accetta un solo **formato standard**: un file CSV con una riga per associato e intestazioni fisse, che sono i nomi dei campi dello schema (`cognome`, `data_nascita`, `consenso_immagini`, `unita`, `note`...). I genitori e i tutori stanno sulla stessa riga, in colonne numerate `tutore1_` e `tutore2_` (`tutore1_ruolo`, `tutore1_nome`...).
 
 - Solo `cognome` e `nome` sono obbligatori. Le altre colonne si possono togliere e stare in qualsiasi ordine.
 - Una colonna fuori dal formato blocca l'import, così un errore di battitura non fa perdere dati in silenzio.
@@ -33,5 +33,5 @@ Restano invariati il flusso anteprima → conferma con `hash`, la riservatezza a
 
 - Il codice dell'import è più piccolo e senza configurazione. Gli errori parlano il linguaggio del modello (`tutore1_ruolo: ruolo non valido`).
 - Il formato fa parte dell'interfaccia pubblica di PPU: aggiungere una colonna è compatibile, rinominarla o toglierla no, e va annunciato nelle note di rilascio.
-- Al massimo 4 tutori per associato nell'import. Altri si aggiungono dopo, dalla scheda.
+- Al massimo 2 tutori per associato nell'import, che coprono quasi tutti i casi. Altri si aggiungono dopo, dalla scheda; se servirà, aggiungere `tutore3_` al formato è un cambiamento compatibile.
 - Se l'esportazione di Buona Strada diventa abbastanza completa, l'import potrà leggerla direttamente con un nuovo ADR.

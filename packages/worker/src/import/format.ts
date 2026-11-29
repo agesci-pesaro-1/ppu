@@ -38,7 +38,7 @@ export type ImportableGuardianField = (typeof IMPORTABLE_GUARDIAN_FIELDS)[number
 export const GUARDIAN_ROLES = guardians.role.enumValues;
 export type GuardianRole = (typeof GUARDIAN_ROLES)[number];
 
-export const MAX_GUARDIANS = 4;
+export const MAX_GUARDIANS = 2;
 
 export const guardianColumn = (n: number, field: ImportableGuardianField): string =>
   `tutore${n}_${field}`;

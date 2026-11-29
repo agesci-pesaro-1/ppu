@@ -116,7 +116,7 @@ describe('standard format', () => {
 
   it('rejects unknown columns and missing required ones', () => {
     expect(() => readHeaders(['cognome', 'nome', 'sesso'])).toThrow(/"sesso"/);
-    expect(() => readHeaders(['cognome', 'nome', 'tutore5_nome'])).toThrow(/tutore5_nome/);
+    expect(() => readHeaders(['cognome', 'nome', 'tutore3_nome'])).toThrow(/tutore3_nome/);
     expect(() => readHeaders(['cognome'])).toThrow(/nome/);
   });
 });

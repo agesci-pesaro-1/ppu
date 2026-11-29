@@ -32,7 +32,7 @@ Parti dal modello [`import-modello.csv`](import-modello.csv): contiene tutte le 
 | `consenso_commerciale` | Punto C: promozione commerciale del "Sistema AGESCI" (`si`/`no`). |
 | `note_privacy` | Note sui consensi. |
 | `note` | Note generali: diventano una voce libera di progressione di tipo `nota`. |
-| `tutore1_ruolo` … `tutore4_ruolo` | Fino a 4 genitori o tutori: `madre`, `padre`, `tutore`, `affidatario` o `altro`. |
+| `tutore1_ruolo`, `tutore2_ruolo` | Fino a 2 genitori o tutori: `madre`, `padre`, `tutore`, `affidatario` o `altro`. |
 | `tutoreN_cognome`, `tutoreN_nome` | `nome` obbligatorio se il tutore è presente; senza cognome prende quello dell'associato. |
 | `tutoreN_codice_fiscale`, `tutoreN_cellulare`, `tutoreN_email` | |
 
